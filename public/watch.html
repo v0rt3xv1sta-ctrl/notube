@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>noTube - Watch</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<script src="/notube.js"></script>
+<script>
+(async () => {
+  const me = await renderHeader();
+
+  const params = new URLSearchParams(location.search);
+  const id = params.get('v');
+
+  const container = document.createElement('div');
+  container.className = 'container';
+  container.id = 'main';
+  container.innerHTML = '<div class="empty-state">loading...</div>';
+  document.body.appendChild(container);
+
+  if (!id) {
+    container.innerHTML = '<div class="error-msg">no video specified</div>';
+    renderFooter();
+    return;
+  }
+
+  let v;
+  try { v = await api.get('/api/videos/' + id); }
+  catch (err) {
+    container.innerHTML = `<div class="error-msg">${esc(err.message)}</div>`;
+    renderFooter();
+    return;
+  }
+
+  const likeCountObj = { count: 0 };
+  let liked = !!v.user_liked;
+
+  container.innerHTML = `
+    <div class="watch-layout">
+      <div>
+        <div class="panel" style="padding: 0;">
+          <div class="video-player">
+            <video src="/uploads/${esc(v.file_path)}" controls autoplay></video>
+          </div>
+          <div class="video-info">
+            <h1 class="video-title-big">${esc(v.title)}</h1>
+            <div class="video-meta-bar">
+              <span>by <a href="/channel.html?u=${esc(v.username)}"><b>${esc(v.display_name || v.username)}</b></a> &middot; ${v.view_count.toLocaleString()} views &middot; ${timeAgo(v.created_at)}</span>
+            </div>
+            <div style="font-size: 11px; color: #444; line-height: 1.5; padding: 8px 0; border-top: 1px dashed #ddd; white-space: pre-wrap;">${esc(v.description || '(no description)')}</div>
+            <div class="action-row">
+              <button class="btn primary" id="like-btn">${liked ? '★ Liked' : '☆ Like'} <span id="like-count"></span></button>
+              ${me && me.username !== v.username ? '<button class="btn" id="sub-btn">Subscribe</button>' : ''}
+              ${me && me.username === v.username ? '<button class="btn danger" id="del-btn">Delete video</button>' : ''}
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">Comments</div>
+          <div class="panel-body" id="comments-area">
+            ${me ? `
+              <div class="comment-form">
+                <textarea id="comment-text" placeholder="Add a comment as ${esc(me.username)}..."></textarea>
+                <div class="form-actions">
+                  <span style="font-size: 10px; color: #1e5e2c;">↑ no email or ID required, just your username</span>
+                  <button class="btn primary" id="post-comment">Post comment</button>
+                </div>
+              </div>
+            ` : `<div style="font-size: 11px; color: #666; padding: 8px;"><a href="/login.html">Sign in</a> to leave a comment.</div>`}
+            <div id="comment-list" style="margin-top: 14px;">loading comments...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">More videos</div>
+        <div class="panel-body" id="related-area">loading...</div>
+      </div>
+    </div>
+  `;
+
+  // load like count via the like endpoint (POST/DELETE return count, but we
+  // need initial - just do a workaround by hitting it via a no-op if liked)
+  // Easier: count from comments endpoint? No. Just track via toggles.
+  // For initial display we don't have a /likes/count endpoint, so let's just
+  // show the button without count for now and update on toggle.
+
+  document.getElementById('like-btn').onclick = async () => {
+    if (!me) { location.href = '/login.html'; return; }
+    try {
+      const result = liked
+        ? await api.del('/api/videos/' + id + '/like')
+        : await api.post('/api/videos/' + id + '/like', {});
+      liked = result.liked;
+      likeCountObj.count = result.count;
+      document.getElementById('like-btn').innerHTML =
+        (liked ? '★ Liked' : '☆ Like') + ` <span style="opacity:0.7">(${result.count})</span>`;
+    } catch (err) { alert(err.message); }
+  };
+
+  // sub button
+  const subBtn = document.getElementById('sub-btn');
+  if (subBtn) {
+    subBtn.onclick = async () => {
+      try {
+        await api.post('/api/users/' + v.username + '/subscribe', {});
+        subBtn.textContent = 'Subscribed ✓';
+        subBtn.disabled = true;
+      } catch (err) { alert(err.message); }
+    };
+  }
+
+  // delete button
+  const delBtn = document.getElementById('del-btn');
+  if (delBtn) {
+    delBtn.onclick = async () => {
+      if (!confirm('delete this video forever?')) return;
+      try {
+        await api.del('/api/videos/' + id);
+        location.href = '/';
+      } catch (err) { alert(err.message); }
+    };
+  }
+
+  // post comment
+  const postBtn = document.getElementById('post-comment');
+  if (postBtn) {
+    postBtn.onclick = async () => {
+      const txt = document.getElementById('comment-text').value.trim();
+      if (!txt) return;
+      try {
+        await api.post('/api/videos/' + id + '/comments', { body: txt });
+        document.getElementById('comment-text').value = '';
+        loadComments();
+      } catch (err) { alert(err.message); }
+    };
+  }
+
+  async function loadComments() {
+    const list = document.getElementById('comment-list');
+    try {
+      const comments = await api.get('/api/videos/' + id + '/comments');
+      if (comments.length === 0) {
+        list.innerHTML = '<div style="font-size:11px; color:#888; padding: 8px;">no comments yet. be the first!</div>';
+      } else {
+        list.innerHTML = comments.map(c => `
+          <div class="comment">
+            <a href="/channel.html?u=${esc(c.username)}" class="author">${esc(c.display_name || c.username)}</a>
+            <span class="age">${timeAgo(c.created_at)}</span>
+            <div class="body">${esc(c.body)}</div>
+          </div>
+        `).join('');
+      }
+    } catch (err) {
+      list.innerHTML = `<div class="error-msg">${esc(err.message)}</div>`;
+    }
+  }
+  loadComments();
+
+  // related
+  try {
+    const all = await api.get('/api/videos?limit=8');
+    const related = all.filter(x => x.id !== v.id).slice(0, 6);
+    const area = document.getElementById('related-area');
+    if (related.length === 0) {
+      area.innerHTML = '<div style="font-size:11px; color:#888;">nothing else here yet</div>';
+    } else {
+      area.innerHTML = related.map(r => `
+        <div style="display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px solid #eee; cursor: pointer;" onclick="location.href='/watch.html?v=${r.id}'">
+          <video src="/uploads/${esc(r.file_path)}" preload="metadata" muted style="width: 90px; height: 56px; border: 1px solid #999; flex-shrink: 0; background: #000;"></video>
+          <div style="flex: 1; min-width: 0;">
+            <div style="font-size: 11px; color: #2a5db0; font-weight: bold; line-height: 1.3;">${esc(r.title)}</div>
+            <div style="font-size: 10px; color: #666; margin-top: 2px;">${esc(r.display_name || r.username)}</div>
+            <div style="font-size: 10px; color: #888;">${r.view_count.toLocaleString()} views</div>
+          </div>
+        </div>
+      `).join('');
+    }
+  } catch {}
+
+  renderFooter();
+})();
+</script>
+</body>
+</html>

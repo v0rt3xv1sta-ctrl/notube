@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>noTube - Create account</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<script src="/notube.js"></script>
+<script>
+(async () => {
+  await renderHeader();
+
+  const c = document.createElement('div');
+  c.className = 'container';
+  c.innerHTML = `
+    <div style="max-width: 420px; margin: 30px auto;">
+      <div class="panel">
+        <div class="panel-header">Create a noTube account</div>
+        <div class="panel-body">
+          <div id="err"></div>
+          <div class="form-row">
+            <label>Username (3-24 chars, letters/numbers/underscore)</label>
+            <input type="text" id="username" autofocus>
+          </div>
+          <div class="form-row">
+            <label>Display name (optional, can be anything)</label>
+            <input type="text" id="display_name">
+          </div>
+          <div class="form-row">
+            <label>Password (8+ chars)</label>
+            <input type="password" id="password">
+          </div>
+          <button class="btn primary large" id="submit">Create account</button>
+          <span style="margin-left: 10px; font-size: 11px;">
+            already have one? <a href="/login.html">sign in</a>
+          </span>
+          <div style="margin-top: 14px; padding-top: 10px; border-top: 1px dashed #ddd; font-size: 10px; color: #555; line-height: 1.5;">
+            <strong style="color: #1e5e2c;">things we will not ask you:</strong><br>
+            email, phone, birthday, real name, recovery questions, captcha that calls home,
+            "are you a robot," your favorite teacher, anything.
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(c);
+
+  document.getElementById('submit').onclick = doSignup;
+
+  async function doSignup() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const display_name = document.getElementById('display_name').value.trim();
+    if (!username || !password) {
+      showError('err', 'username and password required');
+      return;
+    }
+    try {
+      await api.post('/api/auth/signup', { username, password, display_name });
+      location.href = '/';
+    } catch (err) {
+      showError('err', err.message);
+    }
+  }
+
+  renderFooter();
+})();
+</script>
+</body>
+</html>

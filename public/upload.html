@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>noTube - Upload</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<script src="/notube.js"></script>
+<script>
+(async () => {
+  const me = await renderHeader();
+
+  const c = document.createElement('div');
+  c.className = 'container';
+
+  if (!me) {
+    c.innerHTML = `
+      <div style="max-width: 500px; margin: 30px auto;">
+        <div class="panel"><div class="panel-body">
+          you need to <a href="/login.html">sign in</a> to upload videos.
+        </div></div>
+      </div>`;
+    document.body.appendChild(c);
+    renderFooter();
+    return;
+  }
+
+  c.innerHTML = `
+    <div style="max-width: 600px; margin: 20px auto;">
+      <div class="panel">
+        <div class="panel-header">Upload a video</div>
+        <div class="panel-body">
+          <div id="err"></div>
+          <div class="form-row">
+            <label>Title</label>
+            <input type="text" id="title" placeholder="My amazing video">
+          </div>
+          <div class="form-row">
+            <label>Description (optional)</label>
+            <textarea id="description" placeholder="Tell viewers about your video..."></textarea>
+          </div>
+          <div class="form-row">
+            <label>Video file (mp4, webm, mov, mkv - max 500MB)</label>
+            <input type="file" id="video" accept="video/*" style="font-size: 11px;">
+          </div>
+          <button class="btn primary large" id="submit">Upload video</button>
+          <div id="progress" style="margin-top: 12px; font-size: 11px; color: #555;"></div>
+          <div style="margin-top: 14px; padding-top: 10px; border-top: 1px dashed #ddd; font-size: 10px; color: #666; line-height: 1.5;">
+            <strong>note:</strong> there is no "made for kids" toggle. every video has the same features:
+            comments, likes, subscriptions, all of it. always.
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(c);
+
+  document.getElementById('submit').onclick = async () => {
+    const title = document.getElementById('title').value.trim();
+    const description = document.getElementById('description').value.trim();
+    const file = document.getElementById('video').files[0];
+
+    if (!title) { showError('err', 'title required'); return; }
+    if (!file) { showError('err', 'pick a video file'); return; }
+
+    const fd = new FormData();
+    fd.append('title', title);
+    fd.append('description', description);
+    fd.append('video', file);
+
+    document.getElementById('submit').disabled = true;
+    document.getElementById('progress').textContent = 'uploading... do not close this tab';
+
+    try {
+      const result = await api.upload('/api/videos', fd);
+      location.href = '/watch.html?v=' + result.id;
+    } catch (err) {
+      showError('err', err.message);
+      document.getElementById('submit').disabled = false;
+      document.getElementById('progress').textContent = '';
+    }
+  };
+
+  renderFooter();
+})();
+</script>
+</body>
+</html>

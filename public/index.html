@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>noTube - Home</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<script src="/notube.js"></script>
+<script>
+(async () => {
+  await renderHeader();
+
+  const container = document.createElement('div');
+  container.className = 'container';
+  container.innerHTML = `
+    <div class="panel">
+      <div class="panel-header">Recent uploads</div>
+      <div class="panel-body" id="grid-area">
+        <div class="empty-state">loading videos...</div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(container);
+
+  try {
+    const videos = await api.get('/api/videos');
+    const area = document.getElementById('grid-area');
+    if (videos.length === 0) {
+      area.innerHTML = `
+        <div class="empty-state">
+          no videos yet! be the first to <a href="/upload.html">upload one</a>.
+        </div>`;
+    } else {
+      area.innerHTML = '<div class="video-grid">' + videos.map(v => `
+        <div class="video-card" onclick="location.href='/watch.html?v=${v.id}'">
+          <div class="video-thumb">
+            <video src="/uploads/${esc(v.file_path)}" preload="metadata" muted></video>
+          </div>
+          <div class="video-card-title">${esc(v.title)}</div>
+          <div class="video-card-meta">
+            by <a href="/channel.html?u=${esc(v.username)}">${esc(v.display_name || v.username)}</a><br>
+            ${v.view_count.toLocaleString()} views &middot; ${timeAgo(v.created_at)}
+          </div>
+        </div>
+      `).join('') + '</div>';
+    }
+  } catch (err) {
+    document.getElementById('grid-area').innerHTML =
+      `<div class="error-msg">couldn't load videos: ${esc(err.message)}</div>`;
+  }
+
+  renderFooter();
+})();
+</script>
+</body>
+</html>

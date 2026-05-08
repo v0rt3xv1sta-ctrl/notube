@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>noTube - Search</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<script src="/notube.js"></script>
+<script>
+(async () => {
+  await renderHeader();
+  const q = new URLSearchParams(location.search).get('q') || '';
+
+  const c = document.createElement('div');
+  c.className = 'container';
+  c.innerHTML = `
+    <div class="panel">
+      <div class="panel-header">Search results for "${esc(q)}"</div>
+      <div class="panel-body" id="results">searching...</div>
+    </div>
+  `;
+  document.body.appendChild(c);
+
+  try {
+    const results = await api.get('/api/search?q=' + encodeURIComponent(q));
+    const area = document.getElementById('results');
+    if (results.length === 0) {
+      area.innerHTML = `<div class="empty-state">no videos matched "${esc(q)}"<br><br><em>fun fact: we didn't log this search</em></div>`;
+    } else {
+      area.innerHTML = '<div class="video-grid">' + results.map(v => `
+        <div class="video-card" onclick="location.href='/watch.html?v=${v.id}'">
+          <div class="video-thumb">
+            <video src="/uploads/${esc(v.file_path)}" preload="metadata" muted></video>
+          </div>
+          <div class="video-card-title">${esc(v.title)}</div>
+          <div class="video-card-meta">
+            by ${esc(v.display_name || v.username)}<br>
+            ${v.view_count.toLocaleString()} views &middot; ${timeAgo(v.created_at)}
+          </div>
+        </div>
+      `).join('') + '</div>';
+    }
+  } catch (err) {
+    document.getElementById('results').innerHTML = `<div class="error-msg">${esc(err.message)}</div>`;
+  }
+
+  renderFooter();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>noTube - Sign in</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<script src="/notube.js"></script>
+<script>
+(async () => {
+  await renderHeader();
+
+  const c = document.createElement('div');
+  c.className = 'container';
+  c.innerHTML = `
+    <div style="max-width: 400px; margin: 30px auto;">
+      <div class="panel">
+        <div class="panel-header">Sign in to noTube</div>
+        <div class="panel-body">
+          <div id="err"></div>
+          <div class="form-row">
+            <label>Username</label>
+            <input type="text" id="username" autofocus>
+          </div>
+          <div class="form-row">
+            <label>Password</label>
+            <input type="password" id="password">
+          </div>
+          <button class="btn primary large" id="submit">Sign in</button>
+          <span style="margin-left: 10px; font-size: 11px;">
+            no account? <a href="/signup.html">create one</a>
+          </span>
+          <div style="margin-top: 14px; padding-top: 10px; border-top: 1px dashed #ddd; font-size: 10px; color: #666;">
+            <em>we don't ask for an email. if you forget your password, the account is gone forever.
+            that's the privacy tradeoff.</em>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(c);
+
+  document.getElementById('submit').onclick = doLogin;
+  document.getElementById('password').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+
+  async function doLogin() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    if (!username || !password) {
+      showError('err', 'fill in both fields');
+      return;
+    }
+    try {
+      await api.post('/api/auth/login', { username, password });
+      location.href = '/';
+    } catch (err) {
+      showError('err', err.message);
+    }
+  }
+
+  renderFooter();
+})();
+</script>
+</body>
+</html>

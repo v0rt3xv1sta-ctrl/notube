@@ -1,0 +1,183 @@
+/* noTube shared styles - old youtube 2009 vibes */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  color: #222;
+  background: #e8e8e8;
+}
+a { color: #2a5db0; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* topbar */
+.topbar {
+  background: linear-gradient(to bottom, #ededed 0%, #d8d8d8 100%);
+  border-bottom: 1px solid #999;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.logo { display: flex; align-items: baseline; text-decoration: none; }
+.logo .no {
+  background: #c00;
+  color: white;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-weight: bold;
+  font-size: 22px;
+  letter-spacing: -1px;
+}
+.logo .tube { font-weight: bold; font-size: 22px; color: #222; margin-left: 3px; }
+.logo .beta { font-size: 10px; color: #888; margin-left: 5px; align-self: flex-end; margin-bottom: 3px; }
+
+.search { flex: 1; display: flex; max-width: 520px; }
+.search input {
+  flex: 1; height: 26px; border: 1px solid #888; border-right: none;
+  border-radius: 3px 0 0 3px; padding: 0 8px; font-size: 12px; background: white; outline: none;
+}
+.search button {
+  height: 28px; background: linear-gradient(to bottom, #f8f8f8, #d0d0d0);
+  border: 1px solid #888; border-radius: 0 3px 3px 0; padding: 0 16px;
+  font-size: 11px; font-weight: bold; cursor: pointer; color: #222;
+}
+.search button:hover { background: linear-gradient(to bottom, #ffffff, #d8d8d8); }
+.nav-links { display: flex; gap: 14px; font-size: 11px; }
+.privacy-badge {
+  background: #d4edda; color: #1e5e2c; border: 1px solid #5fa970;
+  padding: 3px 8px; font-size: 10px; font-weight: bold; border-radius: 3px;
+}
+.user-area { font-size: 11px; color: #555; }
+.user-area a { margin-left: 6px; }
+
+.ribbon {
+  background: #fff8d8; border-bottom: 1px solid #d8c860;
+  padding: 6px 16px; font-size: 11px; color: #5a4a00; text-align: center;
+}
+
+/* layout */
+.container { max-width: 1100px; margin: 0 auto; padding: 14px; }
+.panel {
+  background: white; border: 1px solid #b8b8b8; border-radius: 3px; padding: 0;
+  margin-bottom: 14px;
+}
+.panel-header {
+  background: linear-gradient(to bottom, #f0f0f0, #dadada);
+  border-bottom: 1px solid #b8b8b8; padding: 6px 10px;
+  font-weight: bold; font-size: 11px; color: #444;
+}
+.panel-body { padding: 12px 14px; }
+
+/* buttons */
+.btn {
+  background: linear-gradient(to bottom, #f8f8f8, #d0d0d0);
+  border: 1px solid #888; border-radius: 3px; padding: 4px 10px;
+  font-size: 11px; cursor: pointer; color: #222; font-family: inherit;
+}
+.btn:hover { background: linear-gradient(to bottom, #ffffff, #d8d8d8); }
+.btn.primary {
+  background: linear-gradient(to bottom, #6a9fea, #2a5db0);
+  color: white; border: 1px solid #1a4a90; font-weight: bold;
+}
+.btn.primary:hover { background: linear-gradient(to bottom, #7ab0fb, #3a6dc0); }
+.btn.danger {
+  background: linear-gradient(to bottom, #e88080, #c04040);
+  color: white; border: 1px solid #902020; font-weight: bold;
+}
+.btn.large { padding: 6px 16px; font-size: 12px; }
+
+/* video grid (homepage) */
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.video-card {
+  background: white; border: 1px solid #b8b8b8; border-radius: 3px; padding: 8px;
+  cursor: pointer;
+}
+.video-card:hover { border-color: #2a5db0; }
+.video-thumb {
+  width: 100%; height: 130px; background: #000; border: 1px solid #555;
+  position: relative; margin-bottom: 6px; overflow: hidden;
+}
+.video-thumb video { width: 100%; height: 100%; object-fit: cover; }
+.video-thumb .duration {
+  position: absolute; bottom: 4px; right: 4px;
+  background: rgba(0,0,0,0.85); color: white; font-size: 10px;
+  padding: 1px 5px; border-radius: 2px; font-weight: bold;
+}
+.video-card-title {
+  font-size: 12px; font-weight: bold; color: #2a5db0;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; line-height: 1.3; min-height: 32px;
+}
+.video-card-meta { font-size: 10px; color: #666; margin-top: 4px; }
+
+/* watch page */
+.watch-layout {
+  display: grid; grid-template-columns: 640px 1fr; gap: 14px;
+}
+.video-player {
+  width: 640px; height: 385px; background: #000;
+  border: 1px solid #999;
+}
+.video-player video { width: 100%; height: 100%; }
+.video-info { padding: 12px 14px; border-top: 1px solid #ddd; background: white; }
+.video-title-big { font-size: 16px; font-weight: bold; margin: 0 0 6px; color: #222; }
+.video-meta-bar {
+  font-size: 11px; color: #666;
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 8px;
+}
+.action-row {
+  display: flex; gap: 6px; padding-top: 10px; border-top: 1px dashed #ddd;
+}
+
+/* comments */
+.comment {
+  padding: 8px 0; border-bottom: 1px dotted #ddd; font-size: 11px;
+}
+.comment .author { color: #2a5db0; font-weight: bold; margin-right: 6px; }
+.comment .age { color: #888; font-size: 10px; }
+.comment .body { margin-top: 4px; line-height: 1.4; white-space: pre-wrap; }
+.comment-form textarea {
+  width: 100%; height: 50px; border: 1px solid #888; border-radius: 3px;
+  padding: 6px; font-size: 11px; font-family: Arial, sans-serif;
+  resize: vertical; box-sizing: border-box;
+}
+.comment-form .form-actions {
+  display: flex; justify-content: space-between; align-items: center; margin-top: 6px;
+}
+
+/* forms */
+.form-row { margin-bottom: 12px; }
+.form-row label {
+  display: block; font-size: 11px; font-weight: bold; margin-bottom: 4px; color: #444;
+}
+.form-row input[type="text"],
+.form-row input[type="password"],
+.form-row textarea {
+  width: 100%; border: 1px solid #888; border-radius: 3px; padding: 6px 8px;
+  font-size: 12px; font-family: inherit; box-sizing: border-box;
+}
+.form-row textarea { min-height: 80px; resize: vertical; }
+.error-msg {
+  background: #ffe0e0; border: 1px solid #c00; color: #800;
+  padding: 6px 10px; border-radius: 3px; font-size: 11px; margin-bottom: 12px;
+}
+.success-msg {
+  background: #d4edda; border: 1px solid #5fa970; color: #1e5e2c;
+  padding: 6px 10px; border-radius: 3px; font-size: 11px; margin-bottom: 12px;
+}
+
+.footer {
+  text-align: center; padding: 14px; font-size: 10px; color: #888;
+  border-top: 1px solid #ccc; margin-top: 20px; background: #ddd;
+}
+.footer a { color: #2a5db0; }
+
+.empty-state {
+  text-align: center; padding: 40px; color: #888; font-style: italic;
+}

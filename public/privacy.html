@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>noTube - My data</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<script src="/notube.js"></script>
+<script>
+(async () => {
+  const me = await renderHeader();
+
+  const c = document.createElement('div');
+  c.className = 'container';
+
+  if (!me) {
+    c.innerHTML = `
+      <div class="panel"><div class="panel-body">
+        <a href="/login.html">sign in</a> to see what data we have on you.
+        spoiler: it's the bare minimum.
+      </div></div>`;
+    document.body.appendChild(c);
+    renderFooter();
+    return;
+  }
+
+  c.innerHTML = `
+    <div class="panel">
+      <div class="panel-header">Everything noTube knows about you</div>
+      <div class="panel-body">
+        <p style="font-size: 12px; line-height: 1.6;">
+          this is a complete dump of every row in our database that mentions you.
+          if you can think of something we have that's not in this list, we don't have it.
+        </p>
+        <pre id="dump" style="background: #f8f8f8; border: 1px solid #ccc; padding: 12px; font-size: 11px; line-height: 1.5; overflow: auto; max-height: 600px; border-radius: 3px;">loading...</pre>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(c);
+
+  try {
+    const data = await api.get('/api/privacy/my-data');
+    document.getElementById('dump').textContent = JSON.stringify(data, null, 2);
+  } catch (err) {
+    document.getElementById('dump').textContent = 'error: ' + err.message;
+  }
+
+  renderFooter();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>noTube - About</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<script src="/notube.js"></script>
+<script>
+(async () => {
+  await renderHeader();
+
+  const c = document.createElement('div');
+  c.className = 'container';
+  c.innerHTML = `
+    <div style="max-width: 700px; margin: 20px auto;">
+      <div class="panel">
+        <div class="panel-header">About noTube</div>
+        <div class="panel-body" style="line-height: 1.6; font-size: 12px;">
+          <h2 style="font-size: 14px;">what is this?</h2>
+          <p>a video sharing site that doesn't harvest data. no ads, no trackers,
+          no analytics, no "made for kids" toggle, no algorithm tuning your brain.</p>
+
+          <h2 style="font-size: 14px;">what data do we collect?</h2>
+          <p>only what's needed to make features work:</p>
+          <ul>
+            <li><b>username + password hash</b> - so you can log back in</li>
+            <li><b>display name + bio</b> - so other users know what to call you</li>
+            <li><b>your videos and comments</b> - obviously</li>
+            <li><b>your likes and subscriptions</b> - to power those features</li>
+          </ul>
+
+          <h2 style="font-size: 14px;">what data do we NOT collect?</h2>
+          <ul>
+            <li>email addresses (signup doesn't ask)</li>
+            <li>IP addresses (we don't log them)</li>
+            <li>your age or birthday</li>
+            <li>watch history</li>
+            <li>search history</li>
+            <li>device info or user agent</li>
+            <li>analytics or telemetry of any kind</li>
+            <li>session history or login times</li>
+          </ul>
+
+          <h2 style="font-size: 14px;">but what about COPPA?</h2>
+          <p>COPPA regulates collection of personal information from children under 13.
+          since we don't collect personal information from <em>anyone</em>, COPPA literally
+          doesn't have anything to apply to. there's no "made for kids" toggle because every
+          video on noTube has the exact same features regardless of audience.</p>
+
+          <h2 style="font-size: 14px;">what if I forget my password?</h2>
+          <p>your account is gone forever. we have no way to verify it's really you because
+          we don't have your email or phone. that's the privacy tradeoff. write your password down.</p>
+
+          <h2 style="font-size: 14px;">can I delete my account?</h2>
+          <p>yes, instantly, from your channel page. it nukes your videos, comments, likes,
+          subscriptions, and the user record. no "soft delete," no 30-day "we miss you" wait period.</p>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(c);
+  renderFooter();
+})();
+</script>
+</body>
+</html>
