@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "noTube - YouTube clone that doesn't harvest data",
   "main": "server.js",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "start": "node server.js",
     "init-db": "node init-db.js"
@@ -11,7 +14,7 @@
     "bcryptjs": "^2.4.3",
     "better-sqlite3": "^11.3.0",
     "cookie-parser": "^1.4.7",
-    "express": "^4.22.1",
+    "express": "^4.21.0",
     "jsonwebtoken": "^9.0.2",
     "multer": "^1.4.5-lts.1"
   }
